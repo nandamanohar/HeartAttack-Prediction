@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heart Health Overview | CardioAI</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">CARDIO<span>AI</span></div>
+        <div class="nav-label">CARDIOVASCULAR HEALTH ANALYSIS</div>
+    </nav>
+
+    <main class="result-page">
+
+        <section class="report-card">
+
+            <p class="report-tag">YOUR HEART HEALTH OVERVIEW</p>
+
+            <h1 class="report-title">Your results are ready</h1>
+
+            <p class="report-description">
+                Here is the estimate based on the information you shared.
+                Use it as a starting point for a conversation with your
+                healthcare professional.
+            </p>
+
+            {% if high_risk %}
+
+                <div class="risk-box high" role="alert">
+                    <h2 class="risk-heading">Model assessment</h2>
+                    <div class="risk-result">HIGH RISK</div>
+                    <p class="risk-description">
+                        The model placed this information in its higher-risk
+                        category. Please discuss your health with a qualified
+                        healthcare professional.
+                    </p>
+                </div>
+
+            {% else %}
+
+                <div class="risk-box low" role="status">
+                    <h2 class="risk-heading">Model assessment</h2>
+                    <div class="risk-result">LOW RISK</div>
+                    <p class="risk-description">
+                        The model placed this information in its lower-risk
+                        category. This does not rule out cardiovascular
+                        disease or future events.
+                    </p>
+                </div>
+
+            {% endif %}
+
+            {% if probability is defined and probability is not none %}
+
+                <div class="probability-box">
+                    <h3>Estimated model probability</h3>
+                    <div class="probability-value">
+                        {{ "%.1f"|format(probability) }}%
+                    </div>
+
+                    <div class="probability-track"
+                         role="progressbar"
+                         aria-label="Estimated model probability"
+                         aria-valuemin="0"
+                         aria-valuemax="100"
+                         aria-valuenow="{{ probability }}">
+                        <div class="probability-fill"
+                             style="width: {{ [0, [probability, 100]|min]|max }}%"></div>
+                    </div>
+
+                    <p class="risk-description">
+                        This is a model output, not a clinically validated
+                        measure of your actual heart attack risk.
+                    </p>
+                </div>
+
+            {% endif %}
+
+            <div class="result-actions">
+                <a class="back-button" href="{{ url_for('predict') }}">
+                    Start another check
+                </a>
+            </div>
+
+            <p class="medical-note">
+                For educational purposes only. This machine-learning
+                estimate is not a medical diagnosis or a substitute for
+                professional healthcare evaluation.
+            </p>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>CardioAI | Heart Risk Prediction System</p>
+    </footer>
+
+</body>
+</html>

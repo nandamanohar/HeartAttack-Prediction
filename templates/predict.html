@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Check | CardioAI</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a class="logo" href="{{ url_for('index') }}">CARDIO<span>AI</span></a>
+        <div class="nav-label">CARDIOVASCULAR HEALTH ANALYSIS</div>
+    </nav>
+
+    <main class="main-container">
+
+        <section class="hero-section">
+
+            <div class="hero-text">
+                <p class="eyebrow">YOUR HEART HEALTH, AT A GLANCE</p>
+
+                <h1>
+                    A clearer view of<br>
+                    <span>heart health</span>
+                </h1>
+
+                <p class="subtitle">A thoughtful cardiovascular risk check</p>
+
+                <p class="description">
+                    Share a few health details to receive a model-based estimate.
+                    Your results are here to support a conversation with a
+                    healthcare professional, not replace one.
+                </p>
+            </div>
+
+            <section class="form-container">
+
+                <div class="form-heading">
+                    <h2>Let's get to know your health</h2>
+                    <p>Fill in each field to create your personalized report.</p>
+                </div>
+
+                {% if error %}
+                    <p class="error-message" role="alert">{{ error }}</p>
+                {% endif %}
+
+                {% set form_values = inputs|default({}) %}
+                <form action="{{ url_for('predict') }}" method="post">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="age">Age</label>
+                            <input id="age" name="age" type="number"
+                                   min="1" max="120"
+                                   placeholder="For example, 45"
+                                   value="{{ form_values.get('age', '') }}" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="gender">Gender</label>
+                            <select id="gender" name="gender" required>
+                                <option value="" {% if not form_values.get('gender') %}selected{% endif %}>Select gender</option>
+                                <option value="Male" {% if form_values.get('gender') == 'Male' %}selected{% endif %}>Male</option>
+                                <option value="Female" {% if form_values.get('gender') == 'Female' %}selected{% endif %}>Female</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="hypertension">Hypertension</label>
+                            <select id="hypertension" name="hypertension" required>
+                                <option value="0" {% if form_values.get('hypertension', '0') == '0' %}selected{% endif %}>No</option>
+                                <option value="1" {% if form_values.get('hypertension') == '1' %}selected{% endif %}>Yes</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="diabetes">Diabetes</label>
+                            <select id="diabetes" name="diabetes" required>
+                                <option value="0" {% if form_values.get('diabetes', '0') == '0' %}selected{% endif %}>No</option>
+                                <option value="1" {% if form_values.get('diabetes') == '1' %}selected{% endif %}>Yes</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cholesterol_level">Cholesterol Level</label>
+                            <input id="cholesterol_level"
+                                   name="cholesterol_level"
+                                   type="number" min="0" step="1"
+                                   placeholder="mg/dL"
+                                   value="{{ form_values.get('cholesterol_level', '') }}" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="obesity">Obesity</label>
+                            <select id="obesity" name="obesity" required>
+                                <option value="0" {% if form_values.get('obesity', '0') == '0' %}selected{% endif %}>No</option>
+                                <option value="1" {% if form_values.get('obesity') == '1' %}selected{% endif %}>Yes</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="waist_circumference">Waist Circumference (cm)</label>
+                            <input id="waist_circumference"
+                                   name="waist_circumference"
+                                   type="number" min="0" step="0.1"
+                                   placeholder="For example, 85"
+                                   value="{{ form_values.get('waist_circumference', '') }}" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="family_history">Family History</label>
+                            <select id="family_history" name="family_history" required>
+                                <option value="0" {% if form_values.get('family_history', '0') == '0' %}selected{% endif %}>No</option>
+                                <option value="1" {% if form_values.get('family_history') == '1' %}selected{% endif %}>Yes</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="smoking_status">Smoking Status</label>
+                            <select id="smoking_status" name="smoking_status" required>
+                                <option value="" {% if not form_values.get('smoking_status') %}selected{% endif %}>Select status</option>
+                                <option value="Never" {% if form_values.get('smoking_status') == 'Never' %}selected{% endif %}>Never</option>
+                                <option value="Past" {% if form_values.get('smoking_status') == 'Past' %}selected{% endif %}>Past</option>
+                                <option value="Current" {% if form_values.get('smoking_status') == 'Current' %}selected{% endif %}>Current</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fasting_blood_sugar">Fasting Blood Sugar</label>
+                            <input id="fasting_blood_sugar"
+                                   name="fasting_blood_sugar"
+                                   type="number" min="0" step="1"
+                                   placeholder="mg/dL"
+                                   value="{{ form_values.get('fasting_blood_sugar', '') }}" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="previous_heart_disease">Previous Heart Disease</label>
+                            <select id="previous_heart_disease"
+                                    name="previous_heart_disease" required>
+                                <option value="0" {% if form_values.get('previous_heart_disease', '0') == '0' %}selected{% endif %}>No</option>
+                                <option value="1" {% if form_values.get('previous_heart_disease') == '1' %}selected{% endif %}>Yes</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="predict-button">
+                        Show My Health Overview
+                    </button>
+
+                    <p class="disclaimer">
+                        Your information is used to generate this report only.
+                        This estimate is not a diagnosis or a substitute for
+                        professional medical advice.
+                    </p>
+
+                </form>
+
+            </section>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>CardioAI &nbsp;|&nbsp; Heart Risk Prediction System</p>
+    </footer>
+
+</body>
+</html>
